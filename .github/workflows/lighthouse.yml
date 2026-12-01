@@ -25,11 +25,16 @@ on:
     # Weekly Monday 07:00 UTC — staggered from the other estate sites
     # (neckarshore 06:00, rauhut 06:15, goldoni 06:30, oakwood 06:45) to avoid
     # the GitHub Actions parallel-quota.
+    # Since 2026-12-01 the schedule measures the LIVE site (job lighthouse-live,
+    # AD-65 layer 3); push and pull_request keep the localhost gate.
     - cron: "0 7 * * 1"
 
 jobs:
   lighthouse:
     name: Lighthouse (Desktop + Mobile)
+    # The localhost gate for pushes and pull requests; the weekly schedule runs
+    # lighthouse-live below instead.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -75,3 +80,61 @@ jobs:
           path: .lighthouse/
           retention-days: 14
           include-hidden-files: true
+
+  # WEEKLY LIVE RUN (AD-65 layer 3, planning #4006 element 5, #4005 ruling 2): the
+  # public site itself, not a localhost build. It asserts the page's own <title>
+  # first, because Vercel can answer 200 with a bot-defence page that would still
+  # get a score. It reports to the one healthchecks row shared by all weekly
+  # Lighthouse runs; bob arms that row and sets HC_PING_LIGHTHOUSE_LIVE, and until
+  # then the report step is skipped. A deliberate title change on the site changes
+  # LIVE_TITLE here and its line in neckarshore-ai/live-checks websites-live.toml.
+  lighthouse-live:
+    name: Lighthouse live (weekly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      LIGHTHOUSE_URL: https://grafowerk-website.vercel.app/
+      LIVE_TITLE: "Grafowerk — Konzeption und Gestaltung"
+      HC_PING: ${{ secrets.HC_PING_LIGHTHOUSE_LIVE }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Assert the live page is the real site
+        run: |
+          curl -fsSL --retry 3 --max-time 30 "$LIGHTHOUSE_URL" -o "$RUNNER_TEMP/live.html"
+          if ! grep -qF "<title>${LIVE_TITLE}</title>" "$RUNNER_TEMP/live.html"; then
+            echo "::error::$LIGHTHOUSE_URL does not carry its expected title"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Lighthouse against the live site
+        run: npm run lighthouse:quick
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-live-reports
+          path: .lighthouse/
+          retention-days: 14
+          include-hidden-files: true
+
+      - name: Report to healthchecks
+        if: always() && env.HC_PING != ''
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          suffix=""
+          if [ "$JOB_STATUS" != "success" ]; then suffix="/fail"; fi
+          curl -fsS -m 10 --retry 3 --data-raw "$GITHUB_REPOSITORY lighthouse-live $JOB_STATUS $LIGHTHOUSE_URL" "$HC_PING$suffix" > /dev/null
