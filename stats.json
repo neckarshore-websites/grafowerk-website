@@ -1,10 +1,11 @@
 {
   "repo": "neckarshore-websites/grafowerk-website",
-  "audited_sha": "7d2831e139c2904953f59e5cbf9e066de3810a7d",
+  "audited_sha": "f3956b56333d648aaf6a1f96197964e7bf2a0778",
   "red": false,
   "red_detail": null,
   "tests": {
     "total": 14,
+    "counting": "passed",
     "byType": {
       "e2e": 3,
       "unit": 11
@@ -12,5 +13,5 @@
     "declared": {},
     "lenses": {}
   },
-  "updatedAt": "2026-12-01T13:31:50Z"
+  "updatedAt": "2026-12-06T19:09:42Z"
 }
