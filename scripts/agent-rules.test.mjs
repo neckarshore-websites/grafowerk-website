@@ -1,5 +1,5 @@
 /**
- * Guard for `agentRules: false` (estate decision #2360, revised 2026-09-25).
+ * Guard for `agentRules: false`.
  *
  * Next 16 writes a managed block into AGENTS.md on `next dev` whenever it detects an
  * AI coding agent, and the block itself tells agents to commit it. This repo's

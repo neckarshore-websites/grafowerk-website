@@ -1,6 +1,6 @@
 /**
- * Guards for the trap field (planning L-1102-HONEYPOT-PRUEFEN).
- * Run: npm run test:unit
+ * Guards for the trap field.
+ * Run: npm run test:honeypot
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

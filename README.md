@@ -8,8 +8,6 @@ legal copy land in later iterations.
 
 ## Tech stack
 
-Mirrors the neckarshore.ai house stack:
-
 | Layer       | Choice                                              |
 | ----------- | --------------------------------------------------- |
 | Framework   | Next.js 16 (App Router) · React 19                  |

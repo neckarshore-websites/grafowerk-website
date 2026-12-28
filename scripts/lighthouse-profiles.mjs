@@ -4,7 +4,7 @@
  * Pure data module — NO side effects — so it can be imported by both the
  * runner (`lighthouse.mjs`) and the regression test (`lighthouse-profiles.test.mjs`).
  *
- * ── Three profiles (estate standard, German Rauhut directive 2026-06-18) ─────
+ * ── Three profiles ──────────────────────────────────────────────────────────
  *   1. Desktop    — LAN baseline, `--preset=desktop`, 1× CPU
  *   2. Mobile 5G  — fast network (~50 Mbps, RTT 20 ms), 4× CPU
  *   3. Mobile 4G  — Lighthouse Slow-4G default (~1.6 Mbps, RTT 150 ms), 4× CPU
@@ -13,13 +13,11 @@
  *
  * The pre-2026-06-18 "Mobile Slow (Edge-5G)" profile (400 Kbps / 6× CPU) is
  * intentionally absent. 400 Kbps is *slower* than 4G, so the "5G" label inverted
- * reality — a mislabel first flagged 2026-04-10, re-diagnosed in the 2026-06-02
- * site-quality architecture design, and finally corrected across the estate on
- * 2026-06-18. Sub-4G traffic is out of scope: the target audience (Grafowerk's
+ * reality. Sub-4G traffic is out of scope: the target audience (Grafowerk's
  * design-studio visitors) is 5G-default, and we do not gate quality on an
  * unserviceable edge-of-coverage scenario.
  *
- * ── Gate semantics (German Rauhut directive 2026-06-18) ─────────────────────
+ * ── Gate semantics ──────────────────────────────────────────────────────────
  *   - performance is SOFT on EVERY profile — an advisory warning line, never a
  *     hard gate. Perf scores track shared-runner CPU jitter (especially the 1×
  *     desktop preset, where a fast static page's composite score swings with
@@ -33,9 +31,6 @@
  *
  * The per-metric soft override is expressed via `softMetrics`. A metric listed
  * there warns instead of failing the build, even on an otherwise-hard profile.
- *
- * Ported from neckarshore-website (estate standard); brought to
- * grafowerk-website 2026-06-24 — the 5th estate site to adopt it.
  */
 
 // Deterministic categories — hard @95 on every profile.
