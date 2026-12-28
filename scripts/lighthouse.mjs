@@ -16,7 +16,7 @@
  * "Mobile Slow (Edge-5G)" profile (400 Kbps / 6× CPU) is intentionally absent:
  * 400 Kbps is slower than 4G, so the "5G" label inverted reality.
  *
- * Gate Policy (German Rauhut directive 2026-06-18):
+ * Gate Policy:
  *   - performance is SOFT on EVERY profile — advisory warning line, never blocks.
  *     The exit code reflects ONLY hard-gate failures. No hard perf gate on 4G —
  *     we do not block on an old-tech network the audience has moved past.
@@ -25,9 +25,6 @@
  *   - Per-metric soft override lives in each profile's `softMetrics` list.
  *
  * Full rationale + canonical design source: see ./lighthouse-profiles.mjs.
- *
- * Ported from neckarshore-website (estate standard); brought to
- * grafowerk-website 2026-06-24.
  */
 
 import { execFileSync, spawn } from "node:child_process";

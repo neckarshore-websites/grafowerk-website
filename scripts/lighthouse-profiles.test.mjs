@@ -2,14 +2,10 @@
  * Regression guard for the Lighthouse profile definitions.
  *
  * Why this exists: the "Edge-5G" mislabel (a 400 Kbps profile named after the
- * fastest network tier) was flagged 2026-04-10, re-diagnosed 2026-06-02, and
- * still shipped wrong — it took until 2026-06-18 to correct. This test locks
- * the correction so the swap cannot silently drift back.
+ * fastest network tier) shipped wrong for months. This test locks the
+ * correction so the swap cannot silently drift back.
  *
  * Run: npm run test:lighthouse:unit
- *
- * Ported from neckarshore-website (estate standard); brought to
- * grafowerk-website 2026-06-24.
  */
 
 import { test } from "node:test";

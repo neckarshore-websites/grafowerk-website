@@ -3,7 +3,7 @@
  *
  * The old name `website` invites a browser or password manager to fill it, and a
  * filled trap ends in thanks without a mail: a real visitor would lose the message and
- * nobody would know (planning L-1102-HONEYPOT-PRUEFEN). So the name carries no word
+ * nobody would know. So the name carries no word
  * autofill looks for, and every drop is logged, without any content of the form, so
  * that lost messages can be counted in the Vercel logs.
  */

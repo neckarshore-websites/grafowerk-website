@@ -1,7 +1,6 @@
 name: Lighthouse Audit
 
-# Part of the from-scratch family-CI port to grafowerk-website (2026-06-24).
-# Runs the estate-standard 3-profile audit (Desktop / Mobile 5G / Mobile 4G).
+# Runs a 3-profile audit (Desktop / Mobile 5G / Mobile 4G).
 # Performance is SOFT on every profile (advisory, never blocks); accessibility /
 # best-practices / seo are HARD @95. See scripts/lighthouse-profiles.mjs.
 #
@@ -9,24 +8,16 @@ name: Lighthouse Audit
 # All run-steps are static literals. No command-injection surface.
 
 on:
-  # Manual fallback — the scheduled cron has proven unreliable on low-traffic
-  # repos (3 of 4 sites' Monday crons never fired on 2026-06-01). Lets us
-  # trigger an on-demand Lighthouse run via `gh workflow run lighthouse.yml`.
+  # Manual fallback — scheduled crons are unreliable on low-traffic repos.
+  # On-demand run: `gh workflow run lighthouse.yml`.
   workflow_dispatch:
   push:
     branches: [main]
-    # A stats.json-only commit (pushed by e2e.yml's emit-stats job) must not re-trigger
-    # this workflow — nothing here depends on the emitted data file.
-    paths-ignore:
-      - 'stats.json'
   pull_request:
     branches: [main]
   schedule:
-    # Weekly Monday 07:00 UTC — staggered from the other estate sites
-    # (neckarshore 06:00, rauhut 06:15, goldoni 06:30, oakwood 06:45) to avoid
-    # the GitHub Actions parallel-quota.
-    # Since 2026-12-01 the schedule measures the LIVE site (job lighthouse-live,
-    # AD-65 layer 3); push and pull_request keep the localhost gate.
+    # Weekly Monday 07:00 UTC. The schedule measures the LIVE site (job
+    # lighthouse-live); push and pull_request keep the localhost gate.
     - cron: "0 7 * * 1"
 
 jobs:
@@ -81,13 +72,10 @@ jobs:
           retention-days: 14
           include-hidden-files: true
 
-  # WEEKLY LIVE RUN (AD-65 layer 3, planning #4006 element 5, #4005 ruling 2): the
-  # public site itself, not a localhost build. It asserts the page's own <title>
-  # first, because Vercel can answer 200 with a bot-defence page that would still
-  # get a score. It reports to the one healthchecks row shared by all weekly
-  # Lighthouse runs; bob arms that row and sets HC_PING_LIGHTHOUSE_LIVE, and until
-  # then the report step is skipped. A deliberate title change on the site changes
-  # LIVE_TITLE here and its line in neckarshore-ai/live-checks websites-live.toml.
+  # WEEKLY LIVE RUN: the public site itself, not a localhost build. It asserts the
+  # page's own <title> first, because Vercel can answer 200 with a bot-defence page
+  # that would still get a score. A deliberate title change on the site changes
+  # LIVE_TITLE here; a new address changes LIGHTHOUSE_URL.
   lighthouse-live:
     name: Lighthouse live (weekly)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -97,7 +85,6 @@ jobs:
     env:
       LIGHTHOUSE_URL: https://grafowerk-website.vercel.app/
       LIVE_TITLE: "Grafowerk — Konzeption und Gestaltung"
-      HC_PING: ${{ secrets.HC_PING_LIGHTHOUSE_LIVE }}
 
     steps:
       - uses: actions/checkout@v6
@@ -129,12 +116,3 @@ jobs:
           path: .lighthouse/
           retention-days: 14
           include-hidden-files: true
-
-      - name: Report to healthchecks
-        if: always() && env.HC_PING != ''
-        env:
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          suffix=""
-          if [ "$JOB_STATUS" != "success" ]; then suffix="/fail"; fi
-          curl -fsS -m 10 --retry 3 --data-raw "$GITHUB_REPOSITORY lighthouse-live $JOB_STATUS $LIGHTHOUSE_URL" "$HC_PING$suffix" > /dev/null

@@ -1,7 +1,7 @@
 # CLAUDE.md — grafowerk-website
 
 Repo-level conventions for the Grafowerk marketing website. Read before working
-here. This file is owned by this repo (Linus, frontend).
+here.
 
 ## What this is
 
@@ -9,15 +9,7 @@ Public marketing website for **Grafowerk** — a Grafik- & Designstudio. Current
 a **v0 scaffold**: a minimal, responsive placeholder landing page with a working
 contact form. Real content, brand assets, and legal copy come later.
 
-## Working directory rule
-
-This repo lives at `~/Developer/projects/neckarshore-websites/grafowerk-website`.
-It is a sibling of the other website repos under `neckarshore-websites/`. That
-parent folder is **just a container**, not a git repo — every git command must
-run from inside this repo. Start every Bash command with
-`cd ~/Developer/projects/neckarshore-websites/grafowerk-website && …`.
-
-## Tech stack (mirror of the neckarshore.ai house stack)
+## Tech stack
 
 - Next.js 16 (App Router) · React 19 · TypeScript (strict)
 - Tailwind CSS v4 via `@tailwindcss/postcss`
